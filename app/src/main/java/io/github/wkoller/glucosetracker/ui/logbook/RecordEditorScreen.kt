@@ -98,7 +98,7 @@ fun RecordEditorScreen(onClose: () -> Unit) {
             onValueChange = vm::setAmountText,
             error = ui.error?.let { stringResource(it) },
             maxDecimals = 2,
-            maxIntegerDigits = 2,
+            maxIntegerDigits = InputValidator.DOSE_INTEGER_DIGITS,
             action = next,
         )
         EditorStep.WEIGHT -> NumberEntryScaffold(
@@ -240,16 +240,18 @@ private fun SummaryRow(label: String, value: String, changeText: String? = null,
 private fun AmountCheckDialog(ui: EditorUi, check: AmountCheck, vm: RecordEditorViewModel) {
     val context = LocalContext.current
     val medicine = ui.medicine ?: return
-    val prescribed = UiFormat.dose(context, check.prescribed, medicine.kind, medicine.unit)
     val amount = UiFormat.dose(context, check.amount, medicine.kind, medicine.unit)
-    val difference = if (check.readingTenths != null) {
-        stringResource(R.string.confirm_different_correction, prescribed, Measures.formatTenths(check.readingTenths), amount)
-    } else {
-        stringResource(R.string.confirm_different_fixed, prescribed, medicine.name, amount)
+    val difference = check.prescribed?.let { UiFormat.dose(context, it, medicine.kind, medicine.unit) }?.let { prescribed ->
+        if (check.readingTenths != null) {
+            stringResource(R.string.confirm_different_correction, prescribed, Measures.formatTenths(check.readingTenths), amount)
+        } else {
+            stringResource(R.string.confirm_different_fixed, prescribed, medicine.name, amount)
+        }
     }
+    val large = if (check.large) stringResource(R.string.confirm_large) else null
     ConfirmDialog(
         title = stringResource(R.string.confirm_title),
-        messages = listOf(difference, stringResource(R.string.confirm_question, amount, medicine.name)),
+        messages = listOfNotNull(difference, large, stringResource(R.string.confirm_question, amount, medicine.name)),
         confirmText = stringResource(R.string.confirm_record, amount),
         dismissText = stringResource(R.string.go_back),
         onConfirm = vm::confirmAmount,

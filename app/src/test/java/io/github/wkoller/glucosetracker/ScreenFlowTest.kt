@@ -371,6 +371,30 @@ class ScreenFlowTest {
     }
 
     @Test
+    fun `a large amount is recorded after the user checks it`() {
+        seedPlan()
+        show { CheckInScreen(onClose = {}, onMeasure = {}, onCheckIn = {}) }
+        waitFor("Please enter the reading")
+        chooseSlot("Breakfast")
+        type("13.7")
+        click("Next")
+        click("I gave 4 units")
+        waitFor("NovoMix 30 is due before breakfast.")
+        click("I gave a different amount")
+        type("1250")
+        click("Next")
+        waitFor("This is a large dose. Please check the number.")
+        shot("checkin_21_large_amount")
+        click("Record 1250 units")
+        waitFor("I took all of these")
+
+        val today = runBlocking { repository.logicalToday(repository.currentPlan()) }
+        val premix = runBlocking { repository.dosesBetween(today, today) }.single { it.medicineKey == "premix" }
+        assertEquals(30.0, premix.prescribedAmount!!, 0.0)
+        assertEquals(1_250.0, premix.givenAmount!!, 0.0)
+    }
+
+    @Test
     fun `a low reading shows what to do instead of a dose`() {
         seedPlan()
         show { CheckInScreen(onClose = {}, onMeasure = {}, onCheckIn = {}) }
