@@ -92,8 +92,8 @@ android {
         applicationId = "io.github.wkoller.glucosetracker"
         minSdk = 31
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.0.0-rc.3"
+        versionCode = 8
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

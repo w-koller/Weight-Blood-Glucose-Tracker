@@ -1,5 +1,17 @@
 # Changes
 
+## 1.0.0
+
+This is the first full release of Weight & Glucose Tracker. It includes everything in the 1.0.0-rc.1, rc.2 and rc.3 pre-releases, listed below.
+
+### In the app
+
+- Any insulin amount can now be recorded after a check, at check-in and in the logbook editor. Before, amounts above 50 units were refused. An amount over 50 units that is also more than your plan's own dose asks you to check it before it is recorded. The dose keypads take up to four digits.
+
+### For developers
+
+- Version 1.0.0 (versionCode 8), published as a full release.
+
 ## 1.0.0-rc.3
 
 ### In the app
