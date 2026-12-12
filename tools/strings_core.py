@@ -176,7 +176,6 @@ STRINGS = {
     "checkin_notice_already_title": "A dose is already recorded",
     "checkin_notice_already": "You recorded %1$s of %2$s at %3$s. Please check before you give another dose.",
     "checkin_amount_title": "How much %1$s did you give?",
-    "checkin_amount_too_high": "That is more than 50 units. Please check the number.",
     "checkin_amount_invalid": "Please enter a number of units, such as 4 or 4.5.",
     "checkin_reason_title": "Why was %1$s not given?",
     "checkin_medicine_due": "%1$s is due %3$s. Your plan says %2$s.",
@@ -198,6 +197,7 @@ STRINGS = {
     "confirm_not_prescribed": "Your prescription does not list %1$s %2$s.",
     "confirm_different_correction": "Your prescription says %1$s for a reading of %2$s mmol/L. You have entered %3$s.",
     "confirm_different_fixed": "Your plan says %1$s of %2$s. You have entered %3$s.",
+    "confirm_large": "This is a large dose. Please check the number.",
     "confirm_question": "Would you like to record %1$s of %2$s?",
     "confirm_record": "Record %1$s",
 

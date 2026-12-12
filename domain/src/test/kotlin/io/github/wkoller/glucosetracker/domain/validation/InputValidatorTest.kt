@@ -34,9 +34,22 @@ class InputValidatorTest {
     fun `dose amounts`() {
         assertEquals(NumberInput.Valid(4.0), InputValidator.doseUnits("4"))
         assertEquals(NumberInput.Valid(4.5), InputValidator.doseUnits("4.5"))
-        assertEquals(NumberInput.TooHigh, InputValidator.doseUnits("51"))
+        assertEquals(NumberInput.Valid(51.0), InputValidator.doseUnits("51"))
+        assertEquals(NumberInput.Valid(9_999.9), InputValidator.doseUnits("9999.9"))
+        assertEquals(NumberInput.Valid(60.0), InputValidator.amount("60"))
+        assertEquals(NumberInput.Valid(9_999.0), InputValidator.amount("9999"))
         assertEquals(NumberInput.Valid(0.5), InputValidator.amount("0.5"))
         assertEquals(NumberInput.TooLow, InputValidator.amount("0"))
+    }
+
+    @Test
+    fun `large doses`() {
+        assertFalse(InputValidator.isLargeDose(50.0, null))
+        assertTrue(InputValidator.isLargeDose(52.0, null))
+        assertTrue(InputValidator.isLargeDose(52.0, 30.0))
+        // A plan that gives 60 units makes 60 units its usual dose.
+        assertFalse(InputValidator.isLargeDose(60.0, 60.0))
+        assertTrue(InputValidator.isLargeDose(64.0, 60.0))
     }
 
     @Test

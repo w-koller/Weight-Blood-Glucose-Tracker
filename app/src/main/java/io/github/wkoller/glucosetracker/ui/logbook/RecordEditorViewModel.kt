@@ -39,7 +39,8 @@ enum class EditorStep { CHOOSE_TYPE, MEDICINE, SLOT, BGL, DOSE_STATUS, AMOUNT, W
 data class MedicineChoice(val key: String?, val name: String, val kind: MedicineKind, val unit: String)
 
 /** An amount that differs from the prescription and is waiting for the user to confirm it. */
-data class AmountCheck(val prescribed: Double, val amount: Double, val readingTenths: Int?)
+/** An amount to check before saving: [prescribed] is set when it differs from the plan, and [large] when it is unusually big. */
+data class AmountCheck(val prescribed: Double?, val amount: Double, val readingTenths: Int?, val large: Boolean)
 
 data class EditorUi(
     val loading: Boolean = true,
@@ -254,8 +255,10 @@ class RecordEditorViewModel(private val container: AppContainer, handle: SavedSt
                 val (prescribed, readingTenths) = prescribedAmount(state)
                 // Only an amount changed in this edit is checked, so saving a note does not ask again.
                 val changed = dose?.givenAmount != amount
-                if (changed && prescribed != null && prescribed != amount) {
-                    _ui.update { it.copy(amountCheck = AmountCheck(prescribed, amount, readingTenths)) }
+                val differs = prescribed != null && prescribed != amount
+                val large = state.medicine?.kind == MedicineKind.INSULIN && InputValidator.isLargeDose(amount, prescribed)
+                if (changed && (differs || large)) {
+                    _ui.update { it.copy(amountCheck = AmountCheck(prescribed?.takeIf { differs }, amount, readingTenths, large)) }
                 } else {
                     write()
                 }

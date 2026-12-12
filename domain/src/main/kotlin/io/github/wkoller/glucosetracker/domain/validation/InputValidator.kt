@@ -20,7 +20,12 @@ object InputValidator {
     const val MAX_WEIGHT_GRAMS = 300_000
     const val MIN_WAIST_MM = 400
     const val MAX_WAIST_MM = 2_500
-    const val MAX_DOSE_UNITS = 50.0
+
+    /** Dose keypads take up to 9,999, as many whole-number digits as [Measures.parseScaled] reads. Any dose can be entered. */
+    const val DOSE_INTEGER_DIGITS = 4
+
+    /** A dose above this is unusual enough that the user is asked to check it before it is recorded. */
+    const val LARGE_DOSE_UNITS = 50.0
 
     /** A weight this far from the last one is more likely a typing slip than a real change. */
     const val LARGE_WEIGHT_CHANGE_GRAMS = 2_000
@@ -50,20 +55,24 @@ object InputValidator {
         }
     }
 
-    fun doseUnits(text: String): NumberInput<Double> = parse(text, decimals = 1) { tenths ->
-        val units = tenths / 10.0
-        if (units > MAX_DOSE_UNITS) NumberInput.TooHigh else NumberInput.Valid(units)
-    }
+    /** Any number of units. A large one is checked with the user before it is recorded, never refused. */
+    fun doseUnits(text: String): NumberInput<Double> = parse(text, decimals = 1) { tenths -> NumberInput.Valid(tenths / 10.0) }
 
     /** Any amount of a fixed medicine, such as 1 or 0.5 tablets. */
     fun amount(text: String): NumberInput<Double> = parse(text, decimals = 2) { hundredths ->
         val amount = hundredths / 100.0
         when {
             amount <= 0.0 -> NumberInput.TooLow
-            amount > MAX_DOSE_UNITS -> NumberInput.TooHigh
             else -> NumberInput.Valid(amount)
         }
     }
+
+    /**
+     * True when [amount] is more than [LARGE_DOSE_UNITS] and more than the plan's own dose, [prescribed].
+     * Someone whose plan gives 60 units is not asked to check 60 units every time.
+     */
+    fun isLargeDose(amount: Double, prescribed: Double?): Boolean =
+        amount > LARGE_DOSE_UNITS && (prescribed == null || amount > prescribed)
 
     fun isLargeWeightChange(newGrams: Int, lastGrams: Int?): Boolean =
         lastGrams != null && abs(newGrams - lastGrams) > LARGE_WEIGHT_CHANGE_GRAMS

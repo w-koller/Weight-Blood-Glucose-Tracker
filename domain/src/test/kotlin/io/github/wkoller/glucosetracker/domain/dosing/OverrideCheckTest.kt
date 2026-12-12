@@ -42,4 +42,15 @@ class OverrideCheckTest {
         assertTrue(OverrideCheck.forFixed(30.0, 30.0).isEmpty())
         assertEquals(listOf(DosePrompt.DifferentAmount(30.0, 28.0)), OverrideCheck.forFixed(30.0, 28.0))
     }
+
+    @Test
+    fun `a large amount asks for a check as well`() {
+        assertEquals(
+            listOf(DosePrompt.DifferentAmount(30.0, 60.0), DosePrompt.LargeAmount(60.0)),
+            OverrideCheck.forFixed(30.0, 60.0),
+        )
+        assertTrue(OverrideCheck.forFixed(60.0, 60.0).isEmpty())
+        val advice = DoseAdvisor.advise(plan, Slot.LUNCH, 137, null, now, day1, emptyList())
+        assertEquals(DosePrompt.LargeAmount(55.0), OverrideCheck.forCorrection(advice, Slot.LUNCH, 55.0).last())
+    }
 }

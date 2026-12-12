@@ -49,6 +49,7 @@ import io.github.wkoller.glucosetracker.R
 import io.github.wkoller.glucosetracker.domain.dosing.DoseNotice
 import io.github.wkoller.glucosetracker.domain.dosing.DosePrompt
 import io.github.wkoller.glucosetracker.domain.format.Measures
+import io.github.wkoller.glucosetracker.domain.validation.InputValidator
 import io.github.wkoller.glucosetracker.domain.model.DoseStatus
 import io.github.wkoller.glucosetracker.domain.model.MedicineKind
 import io.github.wkoller.glucosetracker.domain.model.MeterFlag
@@ -400,21 +401,16 @@ private fun noticeText(notice: DoseNotice, ui: CheckInUi, unitsText: String): No
 private fun AmountStep(ui: CheckInUi, vm: CheckInViewModel, onBack: () -> Unit) {
     val plan = ui.plan ?: return
     val name = if (ui.step == CheckInStep.MEDICINE_AMOUNT) ui.currentInsulin?.medicine?.displayName.orEmpty() else plan.correctionInsulin
-    val error = ui.amountError?.let { error ->
-        when (error) {
-            NumberInput.TooHigh -> R.string.checkin_amount_too_high
-            else -> R.string.checkin_amount_invalid
-        }
-    }
+    val error = ui.amountError?.let { stringResource(R.string.checkin_amount_invalid) }
     NumberEntryScaffold(
         title = stringResource(R.string.checkin_amount_title, name),
         onBack = onBack,
         value = ui.amountText,
         unit = stringResource(R.string.units_word),
         onValueChange = vm::setAmountText,
-        error = error?.let { stringResource(it) },
+        error = error,
         maxDecimals = 1,
-        maxIntegerDigits = 2,
+        maxIntegerDigits = InputValidator.DOSE_INTEGER_DIGITS,
         action = { BigButton(stringResource(R.string.next), onClick = vm::submitAmount, enabled = !ui.busy) },
     )
 }
@@ -613,6 +609,7 @@ private fun DoseConfirmDialog(ui: CheckInUi, pending: PendingConfirm, vm: CheckI
                     stringResource(R.string.confirm_different_fixed, prescribed, name, amount)
                 }
             }
+            is DosePrompt.LargeAmount -> stringResource(R.string.confirm_large)
         }
     }
     ConfirmDialog(
